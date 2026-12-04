@@ -19,17 +19,45 @@ import { HamburgerIcon } from '@chakra-ui/icons'
 import { ThemeToggleButton } from './theme-toggle-button'
 
 const LinkItem = ({ href, path, target, children, ...props }) => {
-  const active = path === href
-  const inactiveColor = useColorModeValue('gray.800', 'whiteAlpha.900')
+  const active = path === href || path?.startsWith(`${href}/`)
+  const activeColor = useColorModeValue('gray.800', 'whiteAlpha.900')
+  const inactiveColor = useColorModeValue('gray.500', 'whiteAlpha.600')
   return (
     <Link
       as={NextLink}
       href={href}
       scroll={false}
-      px={2}
-      bg={active ? 'grassTeal' : undefined}
-      color={active ? '#1a1a1a' : inactiveColor}
       target={target}
+      aria-current={active ? 'page' : undefined}
+      position="relative"
+      py={1}
+      fontWeight="medium"
+      letterSpacing="tight"
+      color={active ? activeColor : inactiveColor}
+      transition="color 300ms ease"
+      _after={{
+        content: '""',
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: '-2px',
+        height: '2px',
+        borderRadius: 'full',
+        bg: 'link-color',
+        transform: active ? 'scaleX(1)' : 'scaleX(0)',
+        transformOrigin: active ? 'left' : 'right',
+        transition: 'transform 400ms cubic-bezier(0.65, 0, 0.35, 1)'
+      }}
+      _hover={{
+        textDecoration: 'none',
+        color: activeColor,
+        _after: { transform: 'scaleX(1)', transformOrigin: 'left' }
+      }}
+      _focusVisible={{
+        outline: 'none',
+        color: activeColor,
+        _after: { transform: 'scaleX(1)', transformOrigin: 'left' }
+      }}
       {...props}
     >
       {children}
@@ -49,14 +77,17 @@ const Navbar = props => {
       position="fixed"
       as="nav"
       w="100%"
-      bg={useColorModeValue('#ffffff40', '#1a1a1a80')}
-      css={{ backdropFilter: 'blur(10px)' }}
+      bg={useColorModeValue('#f0e7db99', '#1a1a1a99')}
+      borderBottomWidth="1px"
+      borderColor={useColorModeValue('blackAlpha.100', 'whiteAlpha.100')}
+      css={{ backdropFilter: 'blur(12px)' }}
       zIndex={2}
       {...props}
     >
       <Container
         display="flex"
-        p={2}
+        px={2}
+        py={3}
         maxW="container.md"
         wrap="wrap"
         align="center"
@@ -73,6 +104,7 @@ const Navbar = props => {
           display={{ base: 'none', md: 'flex' }}
           width={{ base: 'full', md: 'auto' }}
           alignItems="center"
+          spacing={6}
           flexGrow={1}
           mt={{ base: 4, md: 0 }}
         >
@@ -92,7 +124,17 @@ const Navbar = props => {
               <MenuButton
                 as={IconButton}
                 icon={<HamburgerIcon />}
-                variant="outline"
+                size="sm"
+                variant="ghost"
+                borderWidth="1px"
+                borderColor={useColorModeValue('blackAlpha.200', 'whiteAlpha.200')}
+                color={useColorModeValue('gray.800', 'whiteAlpha.900')}
+                transition="color 300ms ease, background 300ms ease, border-color 300ms ease"
+                _hover={{
+                  color: 'link-color',
+                  borderColor: 'link-color',
+                  bg: useColorModeValue('blackAlpha.50', 'whiteAlpha.50')
+                }}
                 aria-label="Options"
               />
               <MenuList>
